@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f2" />
+    <title>Green Basket — Admin panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/admin.css" />
+  </head>
+  <body class="admin-body">
+    <main class="admin-app" id="adminApp">
+      <header class="admin-topbar">
+        <a class="brand" href="#" aria-label="Green Basket admin"><span class="brand-mark">g<span>✳</span></span><span class="brand-name">green<span>basket</span></span></a>
+        <div class="admin-topbar-right"><span class="admin-session-badge">Admin session active</span><button class="secondary-button" id="adminSignOut">Sign out</button></div>
+      </header>
+      <section class="admin-content">
+        <div class="admin-heading">
+          <div class="page-intro"><div class="eyebrow">THE PEOPLE BEHIND THE PRODUCE</div><h1>Admin <em>portal.</em></h1><p>Keep your shelves stocked and your customers smiling.</p></div>
+          <button class="primary-button" id="addProductButton"><span>＋</span> Add a product</button>
+        </div>
+        <div class="admin-tabs" role="tablist">
+          <button class="admin-tab active" data-admin-tab="products">Products <span id="adminProductCount">0</span></button>
+          <button class="admin-tab" data-admin-tab="orders">Orders & billing <span id="adminOrderCount">0</span></button>
+        </div>
+        <div id="adminProductsPanel" class="admin-panel"></div>
+        <div id="adminOrdersPanel" class="admin-panel hidden"></div>
+        <div class="demo-note"><span>ⓘ</span> Admin data actions require a server-verified session.</div>
+      </section>
+    </main>
+    <div class="modal-wrap hidden" id="adminModalWrap" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle"><div class="modal-card wide" id="adminModalCard"></div></div>
+    <div class="toast-region" id="adminToastRegion" aria-live="polite"></div>
+    <script src="/admin.js"></script>
+  </body>
+</html>

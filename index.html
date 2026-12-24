@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f2" />
+    <meta
+      name="description"
+      content="Fresh groceries, thoughtfully delivered. Shop the Green Basket."
+    />
+    <title>Green Basket — Fresh groceries, thoughtfully delivered</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="customer-locked">
+    <section class="customer-login-page" id="customerLoginPage">
+      <div class="customer-login-art">
+        <a class="brand login-brand" href="#" aria-label="Green Basket">
+          <span class="brand-mark">g<span>✳</span></span>
+          <span class="brand-name">green<span>basket</span></span>
+        </a>
+        <div class="login-art-copy"><div class="eyebrow"><span class="eyebrow-line"></span> A LITTLE FRESHNESS GOES A LONG WAY</div><h1>Good food.<br />Good days.<br /><em>Right at your door.</em></h1><p>Your neighbourhood market, picked just for you.</p></div>
+        <div class="login-art-produce" aria-hidden="true"><span>🥑</span><span>🍊</span><span>🍓</span><span>🥬</span><span>🥭</span></div>
+        <div class="login-art-note">✳ &nbsp; Fresh picks, thoughtfully delivered</div>
+      </div>
+      <div class="customer-login-panel">
+        <div class="customer-login-box">
+          <div class="eyebrow">WELCOME TO YOUR GOOD PLACE</div>
+          <h2 id="customerAuthTitle">Welcome <em>back.</em></h2>
+          <p id="customerAuthDescription">Sign in to shop fresh, manage your delivery details, and follow your orders.</p>
+          <div class="customer-auth-tabs" role="tablist">
+            <button class="customer-auth-tab active" type="button" data-auth-mode="login">Sign in</button>
+            <button class="customer-auth-tab" type="button" data-auth-mode="register">Create account</button>
+          </div>
+          <form id="customerLoginForm">
+            <label class="form-field"><span>Email address</span><input name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required /></label>
+            <label class="form-field"><span>Password</span><input name="password" type="password" autocomplete="current-password" placeholder="Your password" required /></label>
+            <div class="customer-forgot-row"><button type="button" class="text-button" data-auth-mode="forgot">Forgot password?</button></div>
+            <label class="customer-remember-row"><input name="rememberMe" type="checkbox" /><span>Keep me signed in on this device for 30 days</span></label>
+            <div class="customer-auth-error hidden" id="customerLoginError"></div>
+            <button class="primary-button full-button" type="submit">Sign in to the market <span>→</span></button>
+          </form>
+          <form id="customerRegisterForm" class="hidden">
+            <label class="form-field"><span>Full name</span><input name="name" autocomplete="name" placeholder="e.g. Alex Green" required maxlength="100" /></label>
+            <label class="form-field"><span>Gmail or email address</span><input name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required /></label>
+            <label class="form-field"><span>Create password <small>(at least 8 characters)</small></span><input name="password" type="password" autocomplete="new-password" minlength="8" required /></label>
+            <label class="form-field"><span>Phone number</span><input name="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" required /></label>
+            <label class="form-field"><span>House / flat, building and street</span><input name="line1" autocomplete="address-line1" placeholder="Flat or house number, building, street" required /></label>
+            <label class="form-field"><span>Apartment, floor, etc. <small>(optional)</small></span><input name="line2" autocomplete="address-line2" placeholder="Apartment, unit, floor" /></label>
+            <div class="customer-auth-grid">
+              <label class="form-field"><span>City</span><input name="city" autocomplete="address-level2" placeholder="City" required /></label>
+              <label class="form-field"><span>State</span><input name="state" autocomplete="address-level1" placeholder="State" required /></label>
+            </div>
+            <label class="form-field"><span>PIN code</span><input name="postalCode" autocomplete="postal-code" placeholder="6-digit PIN" inputmode="numeric" pattern="[0-9]{6}" required /></label>
+            <label class="customer-remember-row"><input name="rememberMe" type="checkbox" /><span>Keep me signed in on this device for 30 days</span></label>
+            <div class="customer-auth-error hidden" id="customerRegisterError"></div>
+            <button class="primary-button full-button" type="submit">Create account & continue <span>→</span></button>
+          </form>
+          <form id="customerForgotForm" class="hidden">
+            <p class="customer-forgot-help">Enter your account email. If an account exists, a reset code will be created.</p>
+            <label class="form-field"><span>Email address</span><input name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required /></label>
+            <div class="customer-auth-error hidden" id="customerForgotError"></div>
+            <button class="primary-button full-button" type="submit">Request a reset code <span>→</span></button>
+            <button class="text-button customer-back-login" type="button" data-auth-mode="login">← Back to sign in</button>
+          </form>
+          <form id="customerResetForm" class="hidden">
+            <p class="customer-forgot-help">Enter the reset code from the local server terminal and choose a new password.</p>
+            <label class="form-field"><span>Email address</span><input name="email" type="email" autocomplete="email" required /></label>
+            <label class="form-field"><span>Reset code</span><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" required /></label>
+            <label class="form-field"><span>New password</span><input name="password" type="password" autocomplete="new-password" minlength="8" required /></label>
+            <div class="customer-auth-error hidden" id="customerResetError"></div>
+            <button class="primary-button full-button" type="submit">Reset password <span>→</span></button>
+            <button class="text-button customer-back-login" type="button" data-auth-mode="login">← Back to sign in</button>
+          </form>
+          <div class="login-customer-note">Customer accounts open the shop. Authorized admin credentials open store management.</div>
+          <div class="login-foot"><span>✳</span> A better basket starts here.</div>
+        </div>
+      </div>
+    </section>
+    <div class="announcement">
+      <span>✦</span> Fresh picks, delivered with care <span class="announcement-divider">·</span>
+      Free delivery on orders over ₹999
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Green Basket home" data-home>
+        <span class="brand-mark">g<span>✳</span></span>
+        <span class="brand-name">green<span>basket</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="shop">Shop</button>
+        <button class="nav-link" data-view="orders">My orders</button>
+      </nav>
+      <div class="header-actions">
+        <button class="location-button" id="locationButton" aria-label="Choose delivery location">
+          <span class="pin-icon">⌖</span>
+          <span><small>Delivering to</small><strong id="headerLocation">Choose location</strong></span>
+          <span class="chevron">⌄</span>
+        </button>
+        <button class="icon-button account-button" id="accountButton" aria-label="Open account">
+          <span class="user-icon">♙</span>
+        </button>
+        <button class="cart-button" id="cartButton" aria-label="Open cart">
+          <span>Bag</span><span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section id="shopView" class="view">
+        <section class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> GOOD FOOD, GOOD MOOD</div>
+            <h1>A little fresher.<br />A lot <em>happier.</em></h1>
+            <p>Everyday goodness, picked at its best and brought right to your door.</p>
+            <button class="primary-button hero-button" id="shopNowButton">Shop fresh picks <span>↗</span></button>
+            <div class="hero-note"><span class="tiny-spark">✳</span> Carefully picked. Happily delivered.</div>
+          </div>
+          <div class="hero-art" aria-label="Fresh fruit and vegetables">
+            <div class="art-sun"></div>
+            <div class="art-leaf leaf-one">❧</div>
+            <div class="art-leaf leaf-two">❧</div>
+            <div class="art-card art-card-peach"><span>🍑</span></div>
+            <div class="art-card art-card-lemon"><span>🍋</span></div>
+            <div class="art-card art-card-avocado"><span>🥑</span></div>
+            <div class="art-card art-card-orange"><span>🍊</span></div>
+            <div class="art-card art-card-tomato"><span>🍅</span></div>
+            <div class="art-label"><span>FRESH<br />EVERY DAY</span><b>✳</b></div>
+            <div class="hero-art-caption">Picked just for you <span>↗</span></div>
+          </div>
+          <div class="hero-pagination"><span class="pagination-current"></span><span></span><span></span></div>
+        </section>
+
+        <section class="trust-strip" aria-label="Our promises">
+          <div><span class="trust-icon">✳</span><span><strong>Picked with care</strong><small>Freshness you can taste</small></span></div>
+          <div><span class="trust-icon">◷</span><span><strong>At your door, fast</strong><small>Same-day delivery slots</small></span></div>
+          <div><span class="trust-icon">♡</span><span><strong>Good for your wallet</strong><small>Everyday prices, always</small></span></div>
+          <div><span class="trust-icon">↺</span><span><strong>We make it right</strong><small>Easy returns, no fuss</small></span></div>
+        </section>
+
+        <section class="catalog-section" id="catalog">
+          <div class="section-heading">
+            <div><div class="eyebrow">A GOOD PLACE TO START</div><h2>Shop the good stuff<span>.</span></h2></div>
+            <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Find your favourites" aria-label="Search products" /><kbd>⌘ K</kbd></label>
+          </div>
+          <div class="category-row" id="categoryRow"></div>
+          <div class="catalog-toolbar">
+            <span id="resultsLabel">Fresh from the market</span>
+            <label class="sort-select">Sort by <select id="sortSelect" aria-label="Sort products"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select></label>
+          </div>
+          <p class="product-score-note hidden" id="productScoreNote" role="note">Photo scores reflect image lighting, contrast, and focus—not freshness, ripeness, or food safety.</p>
+          <div class="product-grid" id="productGrid"></div>
+          <div class="empty-state hidden" id="emptyProducts"><span>⌕</span><h3>No fresh finds here</h3><p>Try another search or category.</p></div>
+        </section>
+        <section class="newsletter">
+          <div><span class="newsletter-icon">✳</span><div><h3>A little goodness in your inbox.</h3><p>Fresh picks, little deals, and things worth tasting.</p></div></div>
+          <form id="newsletterForm"><input type="email" placeholder="Your email address" aria-label="Email address" required /><button class="primary-button" type="submit">Count me in <span>↗</span></button></form>
+        </section>
+      </section>
+
+      <section id="ordersView" class="view secondary-view hidden">
+        <div class="page-intro"><div class="eyebrow">YOUR GOODNESS, ON THE WAY</div><h1>My orders<span>.</span></h1><p>Track delivery progress, cancel eligible orders, and manage returns in one place.</p><button id="refreshOrdersButton" class="secondary-button" type="button">Refresh order status</button></div>
+        <div id="customerOrders" class="orders-list"></div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="#" data-home><span class="brand-mark">g<span>✳</span></span><span class="brand-name">green<span>basket</span></span></a>
+      <span>Good food, closer to home.</span>
+      <span>© 2025 Green Basket</span>
+    </footer>
+
+    <div class="scrim hidden" id="scrim"></div>
+    <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping bag" aria-hidden="true">
+      <div class="drawer-header"><div><div class="eyebrow">YOUR GOOD THINGS</div><h2>Your basket</h2><p><span id="drawerCartCount">0</span> <span id="drawerCartItemLabel">items</span> · fresh from the market</p></div><button class="close-button" data-close aria-label="Close bag">×</button></div>
+      <div class="cart-delivery-progress" id="cartDeliveryProgress">
+        <div class="cart-delivery-progress-copy"><span id="deliveryHint">Add something fresh to your basket.</span><strong id="freeDeliveryCaption">Free delivery at ₹999</strong></div>
+        <div class="cart-progress-track" role="progressbar" aria-label="Progress toward free delivery" aria-valuemin="0" aria-valuemax="100"><span id="freeDeliveryProgress"></span></div>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-empty hidden" id="cartEmpty"><span>🧺</span><h3>Your basket is waiting.</h3><p>Pick something fresh and it will show up here.</p><button class="text-button" data-close>Keep browsing <span>↗</span></button></div>
+      <div class="cart-summary" id="cartSummary">
+        <div class="cart-summary-heading"><span>Order summary</span><small>Delivery included at checkout</small></div>
+        <div class="cart-subtotal"><span>Subtotal</span><strong id="cartSubtotal">₹0.00</strong></div>
+        <div class="cart-subtotal"><span>Delivery</span><strong id="cartDelivery">₹0.00</strong></div>
+        <div class="cart-total"><span>Total</span><strong id="cartTotal">₹0.00</strong></div>
+        <button class="primary-button checkout-button" id="checkoutButton">Continue to checkout <span>→</span></button>
+        <div class="secure-note">♧ Secure checkout <span>·</span> Choose Razorpay or pay on delivery</div>
+      </div>
+    </aside>
+
+    <div class="modal-wrap hidden" id="modalWrap" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-card" id="modalCard"></div>
+    </div>
+    <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
