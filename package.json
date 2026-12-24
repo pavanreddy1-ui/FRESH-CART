@@ -9,9 +9,9 @@
   },
   "dependencies": {
     "dotenv": "^17.2.3",
-    "mongodb": "^7.0.0"
+    "mongodb": "^6.20.0"
   },
   "engines": {
-    "node": "26.x"
+    "node": "24.x"
   }
 }
