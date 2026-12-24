@@ -5,7 +5,7 @@ const https = require("node:https");
 const os = require("node:os");
 const path = require("node:path");
 
-const PORT = 8000;
+const PORT = Number(process.env.PORT || 8000);
 const ADMIN_EMAIL = "pavansuthareddy1@gmail.com";
 const ADMIN_PASSWORD = "12345";
 const CURRENCY = "INR";
@@ -156,11 +156,13 @@ function sendJson(response, status, data) {
 }
 
 function setSessionCookie(response, name, token, maxAge = SESSION_COOKIE_AGE) {
-  response.setHeader("Set-Cookie", `${name}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}`);
+  const secure = response.__isHttps;
+  response.setHeader("Set-Cookie", `${name}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure ? "; Secure" : ""}`);
 }
 
 function clearSessionCookie(response, name) {
-  response.setHeader("Set-Cookie", `${name}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`);
+  const secure = response.__isHttps;
+  response.setHeader("Set-Cookie", `${name}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure ? "; Secure" : ""}`);
 }
 
 function cookieValue(request, name) {
@@ -1027,16 +1029,22 @@ async function handleAdminApi(request, response, pathname) {
 }
 
 function createServer() {
-  const allowedOrigin = `http://127.0.0.1:${PORT}`;
   return http.createServer(async (request, response) => {
     const origin = request.headers.origin;
-    if (origin && origin !== allowedOrigin) {
+    const host = request.headers.host;
+    const forwardedProto = request.headers["x-forwarded-proto"]?.split(",")[0].trim();
+    const forwardedHost = request.headers["x-forwarded-host"]?.split(",")[0].trim();
+    const publicHost = forwardedHost || host;
+    const proto = forwardedProto || "http";
+    const expectedOrigin = publicHost ? `${proto}://${publicHost}` : "";
+    response.__isHttps = proto === "https";
+    if (origin && origin !== expectedOrigin) {
       response.writeHead(403);
       response.end("Origin not allowed.");
       return;
     }
     if (origin) {
-      response.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+      response.setHeader("Access-Control-Allow-Origin", origin);
       response.setHeader("Access-Control-Allow-Credentials", "true");
       response.setHeader("Vary", "Origin");
     }
@@ -1047,7 +1055,7 @@ function createServer() {
       response.end();
       return;
     }
-    const pathname = new URL(request.url, `http://${allowedOrigin}`).pathname;
+    const pathname = new URL(request.url, `http://${host || "localhost"}`).pathname;
     try {
       cleanupExpiredRazorpayOrders();
       if (await handleCustomerApi(request, response, pathname)) return;
@@ -1071,8 +1079,8 @@ function createServer() {
       if (!response.headersSent) sendJson(response, 500, { error: "The server could not complete that request." });
       else response.destroy();
     }
-  }).listen(PORT, "127.0.0.1", () => {
-    console.log(`Green Basket available at http://127.0.0.1:${PORT}`);
+  }).listen(PORT, "0.0.0.0", () => {
+    console.log(`Green Basket available on port ${PORT}`);
   });
 }
 
