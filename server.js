@@ -1021,8 +1021,6 @@ function createServer() {
       if (!response.headersSent) sendJson(response, 500, { error: "The server could not complete that request." });
       else response.destroy();
     }
-  }).listen(PORT, "0.0.0.0", () => {
-    console.log(`Green Basket available on port ${PORT}`);
   });
 }
 
@@ -1091,6 +1089,9 @@ async function saveInitialMongoState() {
 async function start() {
   await initializeDatabase();
   const server = createServer();
+  server.listen(PORT, "0.0.0.0", () => {
+    console.log(`Green Basket available on port ${PORT}`);
+  });
 
   async function shutDown() {
     server.close(async () => {
@@ -1103,7 +1104,24 @@ async function start() {
   process.once("SIGTERM", shutDown);
 }
 
-start().catch((error) => {
-  console.error("Could not start Green Basket:", error);
-  process.exitCode = 1;
-});
+let vercelServer;
+let initializationPromise;
+
+async function getVercelServer() {
+  if (!initializationPromise) initializationPromise = initializeDatabase();
+  await initializationPromise;
+  if (!vercelServer) vercelServer = createServer();
+  return vercelServer;
+}
+
+if (process.env.VERCEL) {
+  module.exports = async (request, response) => {
+    const server = await getVercelServer();
+    server.emit("request", request, response);
+  };
+} else {
+  start().catch((error) => {
+    console.error("Could not start Green Basket:", error);
+    process.exitCode = 1;
+  });
+}
