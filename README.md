@@ -18,6 +18,9 @@ Set the platform start command to:
 npm start
 ```
 
+Set `MONGODB_URI` in the platform environment to the MongoDB Atlas SRV connection string.
+For local runs, put it in a `.env` file; `.env` is excluded from Git.
+
 Do not deploy this project only as a static site: `/api/...` login and account requests must reach `server.js`. Customer accounts and store data are currently stored in temporary server files and will not persist across a redeploy or across stateless instances unless the platform provides persistent storage.
 
 Sign in with a customer email and password to open the shop. Sign in with the authorized admin email and password to open store management at the same site. The admin page and its scripts are only served after the server verifies an admin session. Product and order data are saved by the local server in a temporary JSON file. Customer profile, addresses, cart, and favourites remain in that browser's local storage.

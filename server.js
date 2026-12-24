@@ -2,8 +2,9 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const http = require("node:http");
 const https = require("node:https");
-const os = require("node:os");
 const path = require("node:path");
+require("dotenv").config();
+const { MongoClient } = require("mongodb");
 
 const PORT = Number(process.env.PORT || 8000);
 const ADMIN_EMAIL = "pavansuthareddy1@gmail.com";
@@ -27,9 +28,8 @@ const outdatedSeedImageUrls = new Map([
   ["p3", "https://images.unsplash.com/photo-1585478259715-876acc5be8eb?auto=format&fit=crop&w=800&q=85"],
   ["p21", "https://images.unsplash.com/photo-1553909489-cd47e0ef937f?auto=format&fit=crop&w=800&q=85"],
 ]);
-const storePath = path.join(os.tmpdir(), "green-basket-shared-store.json");
-const usersPath = path.join(os.tmpdir(), "green-basket-users.json");
-const customerSessionsPath = path.join(os.tmpdir(), "green-basket-customer-sessions.json");
+const MONGODB_URI = process.env.MONGODB_URI;
+const MONGODB_DB = process.env.MONGODB_DB || "fresh-cart";
 const mimeTypes = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -52,102 +52,44 @@ const publicFiles = {
 
 function readStore() {
   const seedProducts = JSON.parse(fs.readFileSync(path.join(__dirname, "products.json"), "utf8"));
-  try {
-    const saved = JSON.parse(fs.readFileSync(storePath, "utf8"));
-    if (Array.isArray(saved.products) && Array.isArray(saved.orders)) {
-      const seedById = new Map(seedProducts.map((product) => [product.id, product]));
-      return {
-        ...saved,
-        products: saved.products.map((product) => {
-          const seeded = seedById.get(product.id);
-          return seeded
-            ? {
-                ...seeded,
-                ...product,
-                imageUrl: product.imageUrl === outdatedSeedImageUrls.get(product.id) ? seeded.imageUrl : product.imageUrl || seeded.imageUrl,
-              }
-            : product;
-        }),
-      };
-    }
-  } catch (error) {
-    if (error.code !== "ENOENT" && !(error instanceof SyntaxError)) {
-      console.error("Could not read the shared grocery store:", error);
-    }
-  }
   return { products: seedProducts, orders: [] };
 }
 
 function readUsers() {
-  try {
-    const saved = JSON.parse(fs.readFileSync(usersPath, "utf8"));
-    if (saved && typeof saved === "object" && !Array.isArray(saved)) return saved;
-    throw new Error("Customer account data must be an object.");
-  } catch (error) {
-    if (error.code === "ENOENT") return {};
-    console.error("Could not read customer accounts:", error);
-    throw error;
-  }
+  return {};
 }
 
 function readRememberedCustomerSessions() {
-  try {
-    const saved = JSON.parse(fs.readFileSync(customerSessionsPath, "utf8"));
-    if (Array.isArray(saved)) return saved;
-    throw new Error("Remembered customer sessions must be an array.");
-  } catch (error) {
-    if (error.code === "ENOENT") return [];
-    console.error("Could not read remembered customer sessions:", error);
-    throw error;
-  }
+  return [];
 }
 
 let store;
 let users;
-try {
-  store = readStore();
-  users = readUsers();
-  for (const savedSession of readRememberedCustomerSessions()) {
-    const { tokenHash, email, expiresAt } = savedSession;
-    if (!/^[a-f\d]{64}$/.test(tokenHash) || typeof email !== "string"
-      || !Number.isFinite(expiresAt) || expiresAt <= Date.now() || !users[email]) continue;
-    const user = publicUser(users[email]);
-    customerSessions.set(tokenHash, { user, expiresAt });
-    rememberedCustomerSessions.set(tokenHash, { email, expiresAt });
-  }
-  for (const pending of store.pendingRazorpayOrders || []) {
-    if (pending.orderId) {
-      const { orderId, ...details } = pending;
-      pendingRazorpayOrders.set(orderId, details);
-    }
-  }
-} catch (error) {
-  console.error("Could not initialize the grocery store:", error);
-  process.exitCode = 1;
-  throw error;
-}
-cleanupExpiredRazorpayOrders();
+let mongoClient;
+let database;
 
-function writeJsonFile(filePath, data) {
-  const temporaryPath = `${filePath}.${process.pid}.tmp`;
-  fs.writeFileSync(temporaryPath, JSON.stringify(data), { mode: 0o600 });
-  fs.renameSync(temporaryPath, filePath);
+function mongoPersistenceError(operation, error) {
+  console.error(`MongoDB could not ${operation}:`, error);
 }
 
 function saveStore() {
   store.pendingRazorpayOrders = [...pendingRazorpayOrders.entries()].map(([orderId, pending]) => ({ orderId, ...pending }));
-  writeJsonFile(storePath, store);
+  if (!database) return;
+  database.collection("app").replaceOne({ _id: "store" }, { _id: "store", ...store }, { upsert: true })
+    .catch((error) => mongoPersistenceError("save the store", error));
 }
 
 function saveUsers() {
-  writeJsonFile(usersPath, users);
+  if (!database) return;
+  database.collection("app").replaceOne({ _id: "users" }, { _id: "users", accounts: users }, { upsert: true })
+    .catch((error) => mongoPersistenceError("save customer accounts", error));
 }
 
 function saveRememberedCustomerSessions() {
-  writeJsonFile(
-    customerSessionsPath,
-    [...rememberedCustomerSessions.entries()].map(([tokenHash, session]) => ({ tokenHash, ...session })),
-  );
+  if (!database) return;
+  const sessions = [...rememberedCustomerSessions.entries()].map(([tokenHash, session]) => ({ tokenHash, ...session }));
+  database.collection("app").replaceOne({ _id: "sessions" }, { _id: "sessions", sessions }, { upsert: true })
+    .catch((error) => mongoPersistenceError("save remembered sessions", error));
 }
 
 function sendJson(response, status, data) {
@@ -1084,11 +1026,84 @@ function createServer() {
   });
 }
 
-const server = createServer();
+async function initializeDatabase() {
+  if (!MONGODB_URI) {
+    throw new Error("MONGODB_URI is required. Set it to your MongoDB Atlas connection string.");
+  }
+  mongoClient = new MongoClient(MONGODB_URI);
+  await mongoClient.connect();
+  database = mongoClient.db(MONGODB_DB);
 
-function shutDown() {
-  server.close();
+  const seedProducts = JSON.parse(fs.readFileSync(path.join(__dirname, "products.json"), "utf8"));
+  const savedStore = await database.collection("app").findOne({ _id: "store" });
+  if (savedStore && Array.isArray(savedStore.products) && Array.isArray(savedStore.orders)) {
+    const seedById = new Map(seedProducts.map((product) => [product.id, product]));
+    store = {
+      ...savedStore,
+      products: savedStore.products.map((product) => {
+        const seeded = seedById.get(product.id);
+        return seeded
+          ? {
+              ...seeded,
+              ...product,
+              imageUrl: product.imageUrl === outdatedSeedImageUrls.get(product.id) ? seeded.imageUrl : product.imageUrl || seeded.imageUrl,
+            }
+          : product;
+      }),
+    };
+  } else {
+    store = { products: seedProducts, orders: [] };
+  }
+
+  const savedUsers = await database.collection("app").findOne({ _id: "users" });
+  users = savedUsers?.accounts && typeof savedUsers.accounts === "object" && !Array.isArray(savedUsers.accounts)
+    ? savedUsers.accounts
+    : {};
+
+  const savedSessions = await database.collection("app").findOne({ _id: "sessions" });
+  for (const savedSession of savedSessions?.sessions || []) {
+    const { tokenHash, email, expiresAt } = savedSession;
+    if (!/^[a-f\d]{64}$/.test(tokenHash) || typeof email !== "string"
+      || !Number.isFinite(expiresAt) || expiresAt <= Date.now() || !users[email]) continue;
+    const user = publicUser(users[email]);
+    customerSessions.set(tokenHash, { user, expiresAt });
+    rememberedCustomerSessions.set(tokenHash, { email, expiresAt });
+  }
+
+  for (const pending of store.pendingRazorpayOrders || []) {
+    if (pending.orderId) {
+      const { orderId, ...details } = pending;
+      pendingRazorpayOrders.set(orderId, details);
+    }
+  }
+  cleanupExpiredRazorpayOrders();
+  await saveInitialMongoState();
+  console.log(`Connected to MongoDB database "${MONGODB_DB}".`);
 }
 
-process.on("SIGINT", shutDown);
-process.on("SIGTERM", shutDown);
+async function saveInitialMongoState() {
+  await Promise.all([
+    database.collection("app").replaceOne({ _id: "store" }, { _id: "store", ...store }, { upsert: true }),
+    database.collection("app").replaceOne({ _id: "users" }, { _id: "users", accounts: users }, { upsert: true }),
+  ]);
+}
+
+async function start() {
+  await initializeDatabase();
+  const server = createServer();
+
+  async function shutDown() {
+    server.close(async () => {
+      await mongoClient?.close();
+      process.exit(0);
+    });
+  }
+
+  process.once("SIGINT", shutDown);
+  process.once("SIGTERM", shutDown);
+}
+
+start().catch((error) => {
+  console.error("Could not start Green Basket:", error);
+  process.exitCode = 1;
+});
